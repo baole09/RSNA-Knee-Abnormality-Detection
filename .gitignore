@@ -28,3 +28,31 @@ venv/
 
 #image
 *.png
+# Dữ liệu, nhãn và kết quả của các lần chạy trên Kaggle
+/data/*
+!/data/README.md
+/dataset/*
+!/dataset/.gitignore
+/submissions/
+/runs/
+/wandb/
+**/rsna_cache/
+**/rsna_features/
+*.u8
+*.npz
+*.npy
+*.parquet
+*.safetensors
+*.onnx
+*.h5
+*.html
+*.log
+submission*.csv
+*predictions*.csv
+labels*.csv
+config.csv
+history.csv
+timing.csv
+desktop.ini
+.env.*
+!.env.example

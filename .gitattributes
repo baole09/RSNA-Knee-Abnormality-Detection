@@ -2,3 +2,9 @@
 *.pdf -diff
 *.pptx -diff
 *.zip filter=lfs diff=lfs merge=lfs -text
+
+pipeline/*.ipynb text eol=lf
+experiments/**/*.ipynb text eol=lf
+experiments/registry.csv text eol=lf
+*.py text eol=lf
+*.md text eol=lf
