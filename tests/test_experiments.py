@@ -19,7 +19,7 @@ class ExperimentTests(unittest.TestCase):
         self.drive = self.root / "external"
         self.drive.mkdir()
         self.source = self.drive / "run.ipynb"
-        self.target = "experiments/exp07/train.ipynb"
+        self.target = "experiments/17_12_26_run/17_12_26_run.ipynb"
         self.source.write_text(
             json.dumps(
                 {
@@ -29,10 +29,17 @@ class ExperimentTests(unittest.TestCase):
                     "cells": [
                         {
                             "cell_type": "code",
-                            "metadata": {"execution": {}},
-                            "source": ["print(123)\n"],
+                            "metadata": {},
+                            "id": "test-cell",
+                            "source": ["raise AssertionError()\n"],
                             "execution_count": 1,
-                            "outputs": [{"output_type": "stream", "text": "output"}],
+                            "outputs": [
+                                {
+                                    "output_type": "stream",
+                                    "name": "stdout",
+                                    "text": "saved result 123",
+                                }
+                            ],
                         }
                     ],
                 }
@@ -41,23 +48,41 @@ class ExperimentTests(unittest.TestCase):
         )
 
     def add(self):
-        return exp.add(
-            [], self.drive, "run1", "run.ipynb", self.target, date="2026-12-17"
-        )
+        return exp.add([], self.drive, "run1", "run.ipynb", date="2026-12-17")
 
-    def test_import_preserves_source_and_removes_outputs(self):
+    def test_import_keeps_exact_execution_and_exports_offline(self):
         before = self.source.read_bytes()
         rows = self.add()
         exp.validate(rows, self.drive)
         self.assertEqual(self.source.read_bytes(), before)
         self.assertEqual(rows[0]["sha256"], hashlib.sha256(before).hexdigest())
-        saved = json.loads((self.root / self.target).read_bytes())
-        self.assertEqual(saved["metadata"], {})
-        self.assertEqual(saved["cells"][0]["outputs"], [])
-        self.assertEqual(saved["cells"][0]["source"], ["print(123)\n"])
-        self.assertIsNone(saved["cells"][0]["execution_count"])
+        saved = self.root / self.target
+        self.assertEqual(saved.read_bytes(), before)
+        page = saved.with_suffix(".html")
+        text = page.read_text(encoding="utf8")
+        self.assertIn("saved result 123", text)
+        self.assertIn(rows[0]["sha256"], text)
+        self.assertNotIn("<script", text)
         with self.assertRaises(FileExistsError):
             self.add()
+        page.write_text(text + " ", encoding="utf8")
+        with self.assertRaises(ValueError):
+            exp.validate(rows)
+
+    def test_reject_no_execution(self):
+        data = json.loads(self.source.read_bytes())
+        data["cells"][0].update(execution_count=None, outputs=[])
+        self.source.write_text(json.dumps(data), encoding="utf8")
+        with self.assertRaises(ValueError):
+            self.add()
+        self.assertFalse((self.root / self.target).exists())
+
+    def test_prefix_and_separator(self):
+        for name in ["fusion.ipynb", "16_12_26fusion.ipynb", "16_12_26_fusion.ipynb"]:
+            self.assertEqual(
+                exp.dated_path("16_12_26_exp04/" + name),
+                "experiments/16_12_26_exp04/16_12_26_fusion.ipynb",
+            )
 
     def test_import_keeps_original_dated_path(self):
         source = "16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb"

@@ -3,7 +3,9 @@
 *.pptx -diff
 *.zip filter=lfs diff=lfs merge=lfs -text
 
-experiments/**/*.ipynb text eol=lf
+# Bằng chứng chạy phải giữ đúng byte và output của notebook gốc.
+experiments/**/*.ipynb -filter -text
+experiments/**/*.html -text -diff
 experiments/registry.csv text eol=lf
 *.py text eol=lf
 *.md text eol=lf

@@ -1,12 +1,13 @@
-"""Quản lý notebook và đối chiếu bản chạy trên Drive. Chỉ dùng thư viện chuẩn."""
+"""Quản lý notebook và đối chiếu bản chạy trên Drive. Giữ nguyên bản chạy và xuất HTML tĩnh."""
 
 import argparse
 import csv
 import hashlib
 import json
 import os
+from html import escape
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
@@ -16,7 +17,7 @@ INDEX = REGISTRY.with_name("README.md")
 FIELDS = (
     "id date status notebook backbone head labels split loss epochs seed "
     "cv_bce oof_bce public_auc private_auc score_source drive_notebook "
-    "drive_artifact sha256 notes"
+    "drive_artifact sha256 html_sha256 notes"
 ).split()
 STATES = {
     "prepared": "Đã chuẩn bị",
@@ -38,42 +39,103 @@ def relative(root, path):
 
 
 def notebook(source):
-    """Giữ nội dung từng ô, bỏ output, trạng thái phiên và định danh input Kaggle."""
+    """Chỉ nhận notebook đã chạy, giữ cả kết quả lẫn thông tin thực thi."""
     raw = json.loads(source.decode("utf-8-sig"))
-    if raw.get("nbformat") != 4 or not raw.get("cells"):
-        raise ValueError("Cần notebook Jupyter v4 có nội dung")
-    allowed = {
-        "kernelspec",
-        "language_info",
-        "disclaimer",
-        "original_source",
-        "pipeline_stage",
-    }
-    meta = {k: v for k, v in raw["metadata"].items() if k in allowed}
-    cells = []
-    for i, c in enumerate(raw["cells"]):
-        kind = c["cell_type"]
-        if c.get("attachments") or kind not in {"code", "markdown", "raw"}:
-            raise ValueError(
-                f"Kiểm tra thủ công ô {i+1} có đính kèm hoặc loại chưa hỗ trợ"
-            )
-        text = "".join(c["source"])
-        if re.search(
-            r"(?i)(?:api_key|password|secret|access_token)\s*=\s*['\x22][a-z0-9._-]{12,}|(?:KGAT_|wandb_v1_|hf_)[a-zA-Z0-9_-]{22,}",
-            text,
-        ):
-            raise ValueError(f"Ô {i+1} có thể chứa khóa truy cập")
-        tags = c.get("metadata", {}).get("tags")
-        cell = dict(
-            cell_type=kind,
-            id=f"cell-{i+1:03}",
-            metadata={"tags": tags} if tags else {},
-            source=text.splitlines(keepends=True),
+    if raw.get("nbformat") != 4:
+        raise ValueError("Cần notebook Jupyter v4")
+    code = [
+        c
+        for c in raw["cells"]
+        if c["cell_type"] == "code" and "".join(c["source"]).strip()
+    ]
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    if not outputs or any(c.get("execution_count") is None for c in code):
+        raise ValueError("Notebook chưa chạy đủ các ô hoặc không có kết quả")
+    if any(o["output_type"] == "error" for o in outputs) or raw.get("metadata", {}).get(
+        "papermill", {}
+    ).get("exception"):
+        raise ValueError("Bản chạy có lỗi")
+    if re.search(
+        rb"(?i)(?:api_key|password|secret|access_token)\s*=\s*['\x22][a-z0-9._-]{12,}|(?:KGAT_|wandb_v1_|hf_)[a-zA-Z0-9_-]{22,}",
+        source,
+    ):
+        raise ValueError("Notebook có thể chứa khóa truy cập")
+    return raw
+
+
+def dated_path(src, run_date=""):
+    """Tôn trọng ngày của thư mục gốc, chỉ thêm phần ngày còn thiếu."""
+    p = PurePosixPath(src)
+    folder = p.parent.name
+    match = re.match(r"^(\d{2}_\d{2}_\d{2})_", folder)
+    if match:
+        prefix = match[1]
+        datetime.strptime(prefix, "%d_%m_%y")
+    elif run_date:
+        prefix = date.fromisoformat(run_date).strftime("%d_%m_%y")
+        folder = prefix + "_" + (folder or p.stem)
+    else:
+        raise ValueError("Cần ngày của thư mục hoặc ngày chạy")
+    stem = re.sub(r"^\d{2}_\d{2}_\d{2}_?", "", p.name, count=1)
+    return f"experiments/{folder}/{prefix}_{stem}"
+
+
+def export_html(raw, row):
+    """Đọc output có sẵn. Không khởi tạo kernel hoặc gọi ExecutePreprocessor."""
+    import nbformat
+    from bs4 import BeautifulSoup
+    from nbconvert import HTMLExporter
+
+    book = nbformat.reads(raw.decode("utf-8-sig"), as_version=4)
+    nbformat.validate(book)
+    code = [c for c in book.cells if c.cell_type == "code"]
+    outputs = [o for c in code for o in c.outputs]
+    # Biểu diễn tĩnh của thanh tiến độ thay cho JavaScript của Jupyter.
+    book.metadata.pop("widgets", None)
+    for output in outputs:
+        data = output.get("data", {})
+        if "application/vnd.jupyter.widget-view+json" in data and "text/plain" in data:
+            del data["application/vnd.jupyter.widget-view+json"]
+    exporter = HTMLExporter(template_name="lab", embed_images=False)
+    html, _ = exporter.from_notebook_node(book)
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup.select("script, iframe, object, embed, link[href]"):
+        tag.decompose()
+    csp = soup.new_tag(
+        "meta",
+        attrs={
+            "http-equiv": "Content-Security-Policy",
+            "content": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'",
+        },
+    )
+    soup.head.insert(0, csp)
+    name = Path(row["notebook"]).stem
+    soup.title.string = name
+    soup.html["lang"] = "vi"
+    start = book.metadata.get("papermill", {}).get("start_time")
+    if start:
+        ts = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(
+            timezone(timedelta(hours=7))
         )
-        if kind == "code":
-            cell.update(execution_count=None, outputs=[])
-        cells.append(cell)
-    return dict(cells=cells, metadata=meta, nbformat=4, nbformat_minor=5)
+        stamp = ts.strftime("Bắt đầu %d/%m/%Y lúc %H:%M:%S (UTC+7)")
+    else:
+        stamp = (
+            "Notebook không lưu thời điểm chạy. Ngày trong tên tệp lấy từ thư mục gốc."
+        )
+    banner = f"""<header style="font:15px/1.55 system-ui,sans-serif;color:#173249;background:#f0f7fa;border-left:5px solid #16756e;padding:18px 24px;margin:8px 0 24px;overflow-wrap:anywhere">
+       <strong style="color:#12655e">RSNA KNEE &nbsp; / &nbsp; {escape(row['id'])}</strong>
+       <div style="font-size:21px;font-weight:650;margin:6px 0">{escape(name)}</div>
+       <div>{stamp}</div>
+       <div>{len(code)} ô mã · {len(outputs)} đầu ra đã lưu · Xuất từ bản chạy gốc</div>
+       <div style="margin-top:9px">Nguồn · {escape(row['drive_notebook'])}</div>
+       <div style="font:12px monospace;margin-top:5px">SHA-256 · {row['sha256']}</div>
+    </header>"""
+    soup.body.insert(0, BeautifulSoup(banner, "html.parser"))
+    if len(soup.select(".jp-CodeCell")) != len(code) or len(
+        soup.select(".jp-OutputArea-child")
+    ) != len(outputs):
+        raise ValueError(f"{name} · số ô mã hoặc đầu ra HTML không khớp bản chạy")
+    return str(soup).encode("utf8")
 
 
 def read_rows():
@@ -118,24 +180,23 @@ def validate(rows, drive=None):
             raise ValueError(f"{key}: trùng notebook {name}")
         paths.add(path.resolve())
         content = path.read_bytes()
-        if json.loads(content.decode("utf-8-sig")) != notebook(content):
-            raise ValueError(
-                f"{key}: notebook còn output hoặc metadata thừa. Hãy xuất lại bản sạch."
-            )
+        notebook(content)
         source = row["drive_notebook"]
-        if source:
-            if not re.fullmatch("[0-9a-f]{64}", row["sha256"]):
-                raise ValueError(f"{key}: thiếu SHA-256 bản Drive")
-            if drive:
-                data = relative(drive, source).read_bytes()
-                if hashlib.sha256(data).hexdigest() != row["sha256"] or notebook(
-                    data
-                ) != notebook(content):
-                    raise ValueError(
-                        f"{key}: bản Drive hoặc mã nguồn trong Git đã thay đổi"
-                    )
-        elif row["sha256"]:
-            raise ValueError(f"{key}: có SHA-256 nhưng thiếu nguồn Drive")
+        if not source or name != dated_path(source, row["date"]):
+            raise ValueError(f"{key}: sai ngày hoặc tên nguồn")
+        if (
+            row["status"] != "completed"
+            or hashlib.sha256(content).hexdigest() != row["sha256"]
+        ):
+            raise ValueError(f"{key}: bản chạy đã bị thay đổi")
+        html = path.with_suffix(".html").read_bytes()
+        if (
+            hashlib.sha256(html).hexdigest() != row["html_sha256"]
+            or row["sha256"].encode() not in html
+        ):
+            raise ValueError(f"{key}: HTML không khớp bản chạy")
+        if drive and relative(drive, source).read_bytes() != content:
+            raise ValueError(f"{key}: notebook khác bản Drive")
         if (
             drive
             and row["drive_artifact"]
@@ -157,26 +218,28 @@ def table(rows):
     lines = [
         "# Nhật ký thực nghiệm MRI gối",
         "",
-        "Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem notebook. Dấu — nghĩa là chưa có thông tin hoặc không áp dụng.",
+        "Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem notebook hoặc tải HTML về xem ngoại tuyến. Dấu — nghĩa là chưa có thông tin hoặc không áp dụng.",
         "",
         "Điểm Public và Private là điểm Kaggle. CV và OOF là BCE trên dữ liệu huấn luyện. Xem nguồn và chú thích trước khi so sánh.",
         "",
         line(
             "Mã lượt",
-            "Ngày",
+            "HTML",
+            "Ngày chạy",
             "Trạng thái",
             "Head hoặc tác vụ",
             "Nhãn",
             "Public",
             "Private",
         ),
-        "|---|---|---|---|---|---:|---:|",
+        "|---|---|---|---|---|---|---:|---:|",
     ]
     for r in rows:
         link = f"[{r['id']}](../{quote(r['notebook'])})"
         lines.append(
             line(
                 link,
+                f"[Xem HTML](../{quote(r['notebook'][:-6])}.html)",
                 r["date"],
                 STATES[r["status"]],
                 r["head"],
@@ -223,7 +286,7 @@ def table(rows):
         "",
         "## Nguồn và lưu ý",
         "",
-        "Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trên Drive. Ô nguồn trống ứng với bản lấy từ máy.",
+        "Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trên Drive.",
         "",
     ]
     for r in rows:
@@ -242,17 +305,22 @@ def table(rows):
     return "\n".join(lines)
 
 
-def add(rows, drive, key, src, dst=None, artifact="", **fields):
-    if dst is None:
-        dst = f"experiments/{src}"
-    path = relative(ROOT, dst)
-    if not dst.startswith("experiments/") or path.suffix != ".ipynb":
-        raise ValueError("Đích phải là .ipynb trong experiments/")
+def add(rows, drive, key, src, artifact="", **fields):
+    if any(r["id"].lower() == key.lower() for r in rows):
+        raise ValueError(f"Đã có mã {key}")
+    raw = relative(drive, src).read_bytes()
+    if not src.endswith(".ipynb"):
+        raise ValueError("Cần tệp .ipynb")
+    notebook(raw)
     if artifact and not relative(drive, artifact).is_file():
         raise ValueError("Không tìm thấy tệp kết quả trên Drive")
-    raw = relative(drive, src).read_bytes()
-    content = notebook(raw)
+    dst = dated_path(src, fields.get("date", ""))
+    path = relative(ROOT, dst)
+    html = path.with_suffix(".html")
+    if path.exists() or html.exists():
+        raise FileExistsError(f"Đã có bản lưu {dst}")
     row = dict.fromkeys(FIELDS, "")
+    row.update(fields)
     row.update(
         id=key,
         notebook=dst,
@@ -261,17 +329,19 @@ def add(rows, drive, key, src, dst=None, artifact="", **fields):
         sha256=hashlib.sha256(raw).hexdigest(),
         status="completed",
     )
-    row.update(fields)
-    if any(r["id"].lower() == key.lower() for r in rows):
-        raise ValueError(f"Đã có mã {key}")
+    page = export_html(raw, row)
+    row["html_sha256"] = hashlib.sha256(page).hexdigest()
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", encoding="utf8", newline="\n") as f:
-        json.dump(content, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    created = []
     try:
+        for target, content in [(path, raw), (html, page)]:
+            with target.open("xb") as f:
+                created.append(target)
+                f.write(content)
         validate(rows + [row])
     except Exception:
-        path.unlink()
+        for target in created:
+            target.unlink()
         raise
     return rows + [row]
 
@@ -287,17 +357,12 @@ def main():
     new.add_argument("id")
     new.add_argument("source", help="Tên tương đối trên Drive")
     new.add_argument(
-        "target",
-        nargs="?",
-        help="Mặc định giữ nguyên thư mục và tên file từ Drive dưới experiments/",
-    )
-    new.add_argument(
         "--drive",
         type=Path,
         default=Path(os.getenv("RSNA_EXPERIMENT_DIR", "G:/My Drive/RSNA experiment")),
     )
     new.add_argument("--artifact", default="")
-    new.add_argument("--date", required=True)
+    new.add_argument("--date", default="", help="Ngày chạy YYYY-MM-DD nếu có")
     args = parser.parse_args()
     rows = read_rows()
     if args.command == "add":
@@ -307,7 +372,6 @@ def main():
             args.drive,
             args.id,
             args.source,
-            args.target,
             args.artifact,
             date=args.date,
         )

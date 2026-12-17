@@ -46,6 +46,7 @@ venv/
 *.onnx
 *.h5
 *.html
+!/experiments/??_??_??_*/??_??_??_*.html
 *.log
 submission*.csv
 *predictions*.csv

@@ -1,21 +1,18 @@
 # Nhật ký thực nghiệm MRI gối
 
-Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem notebook. Dấu — nghĩa là chưa có thông tin hoặc không áp dụng.
+Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem notebook hoặc tải HTML về xem ngoại tuyến. Dấu — nghĩa là chưa có thông tin hoặc không áp dụng.
 
 Điểm Public và Private là điểm Kaggle. CV và OOF là BCE trên dữ liệu huấn luyện. Xem nguồn và chú thích trước khi so sánh.
 
-| Mã lượt | Ngày | Trạng thái | Head hoặc tác vụ | Nhãn | Public | Private |
-|---|---|---|---|---|---:|---:|
-| [PREP-MRI](../experiments/10_12_26_00_preprocessing/preprocessing.ipynb) | 2026-12-10 | Đã chạy | Cache MRI | — | — | — |
-| [PREP-LABEL](../experiments/10_12_26_00_preprocessing/01_label_preparation.ipynb) | — | Đã chạy | Trích nhãn từ Report | Y và W | — | — |
-| [EXP01-NB04](../experiments/13_12_26_exp01_fusion/13_12_26_prediction.ipynb) | 2026-12-13 | Đã chạy | Ensemble 5 fold | Mix5 | 0.818 | 0.812 |
-| [EXP01B-NB03](../experiments/13_12_26_exp01_fusion/fusion.ipynb) | 2026-12-13 | Đã chạy | Concat + Attention MIL | Mix5 | — | — |
-| [EXP02-NB05](../experiments/17_12_26_exp02_finetune/05_RSNA_CoAtNet2_Report_Fast.ipynb) | — | Đã chuẩn bị | Gated Attention MIL | labels.npz | — | — |
-| [EXP02-NB06](../experiments/17_12_26_exp02_finetune/06_RSNA_ConvNeXt_Tiny_Report_Fast.ipynb) | 2026-12-17 | Đã khởi chạy | Gated Attention MIL | labels.npz | — | — |
-| [EXP03-NB09](../experiments/15_12_26_exp03_feature_fusion/feature-fusion-top3-team-model.ipynb) | 2026-12-15 | Đã chạy | Concat + BiLSTM Attention | Mix5 + Gold58 | 0.948 | 0.935 |
-| [EXP04-NB10](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb) | 2026-12-16 | Đã chạy | BiLSTM Attention + MIL + Transformer | Mix5 + Gold58 | 0.955 | 0.945 |
-| [EXP05-NB11](../experiments/16_12_26_exp05_join_late_fusion/16_12_26join-late-fusion.ipynb) | 2026-12-16 | Đã chạy | 3 nhánh BiLSTM Attention | Mix5 + Gold58 | — | — |
-| [NB12](../experiments/16_12_26_nb12_report_labels/12_RSNA_G36_3_heads_Report_Labels.ipynb) | — | Đã báo điểm | BiLSTM Attention + MIL + Transformer | labels.npz | 0.935 | 0.915 |
+| Mã lượt | HTML | Ngày chạy | Trạng thái | Head hoặc tác vụ | Nhãn | Public | Private |
+|---|---|---|---|---|---|---:|---:|
+| [PREP-MRI](../experiments/10_12_26_00_preprocessing/10_12_26_preprocessing.ipynb) | [Xem HTML](../experiments/10_12_26_00_preprocessing/10_12_26_preprocessing.html) | 2026-12-10 | Đã chạy | Cache MRI | — | — | — |
+| [PREP-LABEL](../experiments/10_12_26_00_preprocessing/10_12_26_01_label_preparation.ipynb) | [Xem HTML](../experiments/10_12_26_00_preprocessing/10_12_26_01_label_preparation.html) | — | Đã chạy | Trích nhãn từ Report | Y và W | — | — |
+| [EXP01-NB04](../experiments/13_12_26_exp01_fusion/13_12_26_prediction.ipynb) | [Xem HTML](../experiments/13_12_26_exp01_fusion/13_12_26_prediction.html) | 2026-12-13 | Đã chạy | Ensemble 5 fold | Mix5 | 0.818 | 0.812 |
+| [EXP01B-NB03](../experiments/13_12_26_exp01_fusion/13_12_26_fusion.ipynb) | [Xem HTML](../experiments/13_12_26_exp01_fusion/13_12_26_fusion.html) | 2026-12-13 | Đã chạy | Concat + Attention MIL | Mix5 | — | — |
+| [EXP03-NB09](../experiments/15_12_26_exp03_feature_fusion/15_12_26_feature-fusion-top3-team-model.ipynb) | [Xem HTML](../experiments/15_12_26_exp03_feature_fusion/15_12_26_feature-fusion-top3-team-model.html) | 2026-12-15 | Đã chạy | Concat + BiLSTM Attention | Mix5 + Gold58 | 0.948 | 0.935 |
+| [EXP04-NB10](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb) | [Xem HTML](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.html) | 2026-12-16 | Đã chạy | BiLSTM Attention + MIL + Transformer | Mix5 + Gold58 | 0.955 | 0.945 |
+| [EXP05-NB11](../experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.ipynb) | [Xem HTML](../experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.html) | 2026-12-16 | Đã chạy | 3 nhánh BiLSTM Attention | Mix5 + Gold58 | — | — |
 
 ## Cấu hình
 
@@ -25,16 +22,13 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 | PREP-LABEL | — | — | — | — | 2026 | — | — |
 | EXP01-NB04 | CoAtNet-2 + ConvNeXt-Tiny | Test | — | — | — | — | — |
 | EXP01B-NB03 | CoAtNet-2 + ConvNeXt-Tiny | 5 fold, giữ riêng Gold58 | Masked Soft BCE | 30 | 42 | 0.383616 | 0.383578 |
-| EXP02-NB05 | CoAtNet-2 | Fold 0, giữ riêng Gold58 | Weighted Soft BCE | 25 | 42 | — | — |
-| EXP02-NB06 | ConvNeXt-Tiny | Fold 0, giữ riêng Gold58 | Weighted Soft BCE | 25 | 42 | — | — |
 | EXP03-NB09 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
 | EXP04-NB10 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
 | EXP05-NB11 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
-| NB12 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Weighted Soft BCE | 12 | 42 | — | — |
 
 ## Nguồn và lưu ý
 
-Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trên Drive. Ô nguồn trống ứng với bản lấy từ máy.
+Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trên Drive.
 
 ### PREP-MRI
 
@@ -59,14 +53,6 @@ Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trê
 - **Notebook gốc** · `13_12_26_exp01_fusion/fusion.ipynb`
 - **Kết quả** · `13_12_26_exp01_fusion/results.zip`
 
-### EXP02-NB05
-
-- **Ghi chú** · Bản Fast trên máy. Đã kiểm thử CPU. Chưa có kết quả Kaggle của bản này.
-
-### EXP02-NB06
-
-- **Ghi chú** · Bản Fast trên máy. Đã thấy log Kaggle ở epoch 1. Chưa đối chiếu kết quả cuối. Thời lượng phiên đặt 6,5 giờ.
-
 ### EXP03-NB09
 
 - **Ghi chú** · Tên thư mục trong ZIP là 2026-12-15_EXP05_bilstm_attention. Mã EXP03 theo thư mục Drive. NB11 dùng last_head.pt của lượt này.
@@ -86,8 +72,3 @@ Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trê
 - **Ghi chú** · Huấn luyện 2 head riêng và dùng lại head NB09. Ảnh Kaggle có một bản Fork đạt Public 0.953 và Private 0.941. Chưa xác nhận Fork là NB11 nên để trống hai cột điểm.
 - **Notebook gốc** · `16_12_26_exp05_join_late_fusion/16_12_26join-late-fusion.ipynb`
 - **Kết quả** · `16_12_26_exp05_join_late_fusion/join_late_fusion.zip`
-
-### NB12
-
-- **Ghi chú** · Bản mã trên máy. Dùng đặc trưng của NB10, thay nguồn nhãn và cách tính loss. Chưa gán số EXP trên Drive.
-- **Nguồn điểm** · Người thực hiện báo điểm NB12, chưa có bản chạy trên Drive.
