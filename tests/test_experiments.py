@@ -59,6 +59,16 @@ class ExperimentTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             self.add()
 
+    def test_import_keeps_original_dated_path(self):
+        source = "16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb"
+        original = self.drive / source
+        original.parent.mkdir()
+        original.write_bytes(self.source.read_bytes())
+        rows = exp.add([], self.drive, "NB10", source, date="2026-12-16")
+        self.assertEqual(rows[0]["notebook"], "experiments/" + source)
+        self.assertTrue((self.root / "experiments" / source).is_file())
+        exp.validate(rows, self.drive)
+
     def test_drive_drift_and_offline_check(self):
         rows = self.add()
         self.source.write_bytes(self.source.read_bytes() + b" ")

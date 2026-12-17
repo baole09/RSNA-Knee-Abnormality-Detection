@@ -112,10 +112,7 @@ def validate(rows, drive=None):
                 raise ValueError(f"{key}: cần điểm từ 0 đến 1 và nguồn điểm")
         name = row["notebook"]
         path = relative(ROOT, name)
-        if (
-            not name.startswith(("experiments/", "pipeline/"))
-            or path.suffix != ".ipynb"
-        ):
+        if not name.startswith("experiments/") or path.suffix != ".ipynb":
             raise ValueError(f"{key}: đường dẫn notebook không hợp lệ")
         if path.resolve() in paths:
             raise ValueError(f"{key}: trùng notebook {name}")
@@ -145,10 +142,9 @@ def validate(rows, drive=None):
             and not relative(drive, row["drive_artifact"]).is_file()
         ):
             raise ValueError(f"{key}: thiếu kết quả {row['drive_artifact']}")
-    for folder in ("experiments", "pipeline"):
-        for path in (ROOT / folder).rglob("*.ipynb"):
-            if ".ipynb_checkpoints" not in path.parts and path.resolve() not in paths:
-                raise ValueError(f"Notebook chưa đăng ký: {path.relative_to(ROOT)}")
+    for path in (ROOT / "experiments").rglob("*.ipynb"):
+        if ".ipynb_checkpoints" not in path.parts and path.resolve() not in paths:
+            raise ValueError(f"Notebook chưa đăng ký: {path.relative_to(ROOT)}")
 
 
 def table(rows):
@@ -246,10 +242,12 @@ def table(rows):
     return "\n".join(lines)
 
 
-def add(rows, drive, key, src, dst, artifact="", **fields):
+def add(rows, drive, key, src, dst=None, artifact="", **fields):
+    if dst is None:
+        dst = f"experiments/{src}"
     path = relative(ROOT, dst)
-    if not dst.startswith(("pipeline/", "experiments/")) or path.suffix != ".ipynb":
-        raise ValueError("Đích phải là .ipynb trong pipeline/ hoặc experiments/")
+    if not dst.startswith("experiments/") or path.suffix != ".ipynb":
+        raise ValueError("Đích phải là .ipynb trong experiments/")
     if artifact and not relative(drive, artifact).is_file():
         raise ValueError("Không tìm thấy tệp kết quả trên Drive")
     raw = relative(drive, src).read_bytes()
@@ -288,7 +286,11 @@ def main():
     new = sub.add_parser("add", help="Nhập bản chạy mới. Không ghi đè notebook đã có.")
     new.add_argument("id")
     new.add_argument("source", help="Tên tương đối trên Drive")
-    new.add_argument("target", help="Đích tương đối trong repo")
+    new.add_argument(
+        "target",
+        nargs="?",
+        help="Mặc định giữ nguyên thư mục và tên file từ Drive dưới experiments/",
+    )
     new.add_argument(
         "--drive",
         type=Path,
