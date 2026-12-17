@@ -8,14 +8,14 @@ Mỗi dòng trong nhật ký dẫn tới đúng notebook, thông số, nguồn �
 
 | Mục tiêu | Notebook | Đầu vào cần chú ý |
 |---|---|---|
-| Tạo cache ảnh | [01 · Tiền xử lý](pipeline/01_preprocessing.ipynb) | Ảnh DICOM của cuộc thi. Bản lưu chạy cặp shard 0 và 1. Chạy tám cặp liên tiếp tới 14 và 15 để tạo đủ 16 shard. |
+| Tạo cache ảnh | [01 · Tiền xử lý](pipeline/preprocessing.ipynb) | Ảnh DICOM của cuộc thi. Bản lưu chạy cặp shard 0 và 1. Chạy tám cặp liên tiếp tới 14 và 15 để tạo đủ 16 shard. |
 | Chuẩn bị nhãn | [01 · Trích nhãn báo cáo](pipeline/01_label_preparation.ipynb) | Xuất `labels.npz` chứa nhãn Y và trọng số W. Đây là bước độc lập với tiền xử lý ảnh. |
-| Đánh giá 5 fold | [03 · EXP01B](experiments/exp01_fusion/03_train_cv.ipynb) | Cache, Mix5 và hai backbone ImageNet. W&B mặc định online, lấy khóa từ Kaggle Secrets. |
-| Dự đoán từ EXP01 | [04 · Ensemble](experiments/exp01_fusion/04_predict.ipynb) | Dùng 5 checkpoint của `2026-12-12_cv5`. Bản này kiểm tra mã băm từng head, còn ZIP đi kèm NB03 là lượt EXP01B khác. |
-| Fine-tune fold 0 | [05 · CoAtNet-2](experiments/exp02_finetune/05_coatnet2_fast.ipynb) và [06 · ConvNeXt-Tiny](experiments/exp02_finetune/06_convnext_tiny_fast.ipynb) | Cache, `labels.npz` và trọng số ImageNet. Hai lượt độc lập, có thể học tiếp bằng `last.pt` tương ứng. |
-| Ghép đặc trưng G36 | [09 · Một head](experiments/exp03_feature_fusion/09_feature_fusion.ipynb) hoặc [10 · Ba head](experiments/exp04_late_fusion/10_three_heads.ipynb) | Dữ liệu cuộc thi, cache, G36 và Mix5. Cả hai notebook tự học head rồi dự đoán. |
-| Kết hợp ba nhánh | [11 · Ensemble](experiments/exp05_join_late_fusion/11_three_branches.ipynb) | Gắn thêm `last_head.pt` từ NB09. NB11 học hai nhánh riêng. |
-| Thay nhãn cho ba head | [12 · Nhãn báo cáo](experiments/nb12_report_labels/12_report_labels.ipynb) | Dùng `rsna_features` từ NB10, `labels.npz`, dữ liệu cuộc thi và G36. |
+| Đánh giá 5 fold | [03 · EXP01B](experiments/exp01_fusion/fusion.ipynb) | Cache, Mix5 và hai backbone ImageNet. W&B mặc định online, lấy khóa từ Kaggle Secrets. |
+| Dự đoán từ EXP01 | [04 · Ensemble](experiments/exp01_fusion/13_12_26_prediction.ipynb) | Dùng 5 checkpoint của `2026-12-12_cv5`. Bản này kiểm tra mã băm từng head, còn ZIP đi kèm NB03 là lượt EXP01B khác. |
+| Fine-tune fold 0 | [05 · CoAtNet-2](experiments/exp02_finetune/05_RSNA_CoAtNet2_Report_Fast.ipynb) và [06 · ConvNeXt-Tiny](experiments/exp02_finetune/06_RSNA_ConvNeXt_Tiny_Report_Fast.ipynb) | Cache, `labels.npz` và trọng số ImageNet. Hai lượt độc lập, có thể học tiếp bằng `last.pt` tương ứng. |
+| Ghép đặc trưng G36 | [09 · Một head](experiments/exp03_feature_fusion/feature-fusion-top3-team-model.ipynb) hoặc [10 · Ba head](experiments/exp04_late_fusion/16_12_26_late_fusion.ipynb) | Dữ liệu cuộc thi, cache, G36 và Mix5. Cả hai notebook tự học head rồi dự đoán. |
+| Kết hợp ba nhánh | [11 · Ensemble](experiments/exp05_join_late_fusion/16_12_26join-late-fusion.ipynb) | Gắn thêm `last_head.pt` từ NB09. NB11 học hai nhánh riêng. |
+| Thay nhãn cho ba head | [12 · Nhãn báo cáo](experiments/nb12_report_labels/12_RSNA_G36_3_heads_Report_Labels.ipynb) | Dùng `rsna_features` từ NB10, `labels.npz`, dữ liệu cuộc thi và G36. |
 
 ### Đọc kết quả
 
@@ -31,7 +31,7 @@ Mỗi dòng trong nhật ký dẫn tới đúng notebook, thông số, nguồn �
 2. Từ thư mục gốc repo, dùng Python 3.10 trở lên. Ví dụ dưới đây minh họa một lần chạy mới, cần thay tên tệp và ngày cho phù hợp.
 
 ```powershell
-python tools/experiments.py add EXP07-NB13 "18_12_26_exp07/nb13.ipynb" "experiments/exp07/13_train.ipynb" --date 2026-12-18 --artifact "18_12_26_exp07/results.zip"
+python tools/experiments.py add EXP07-NB13 "18_12_26_exp07/nb13.ipynb" "experiments/exp07/nb13.ipynb" --date 2026-12-18 --artifact "18_12_26_exp07/results.zip"
 ```
 
 3. Bổ sung cấu hình và kết quả trong [registry.csv](experiments/registry.csv). Cột `id` là duy nhất. Dùng `prepared`, `started`, `completed`, `reported` hoặc `failed` cho `status`. Điền `score_source` khi có điểm. Để trống giá trị chưa đo. Nếu chạy lại, dùng mã và tên tệp mới, chẳng hạn `EXP07-NB13-V2`.

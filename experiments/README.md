@@ -6,16 +6,16 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 
 | Mã lượt | Ngày | Trạng thái | Head hoặc tác vụ | Nhãn | Public | Private |
 |---|---|---|---|---|---:|---:|
-| [PREP-MRI](../pipeline/01_preprocessing.ipynb) | 2026-12-10 | Đã chạy | Cache MRI | — | — | — |
+| [PREP-MRI](../pipeline/preprocessing.ipynb) | 2026-12-10 | Đã chạy | Cache MRI | — | — | — |
 | [PREP-LABEL](../pipeline/01_label_preparation.ipynb) | — | Đã chạy | Trích nhãn từ Report | Y và W | — | — |
-| [EXP01-NB04](../experiments/exp01_fusion/04_predict.ipynb) | 2026-12-13 | Đã chạy | Ensemble 5 fold | Mix5 | 0.818 | 0.812 |
-| [EXP01B-NB03](../experiments/exp01_fusion/03_train_cv.ipynb) | 2026-12-13 | Đã chạy | Concat + Attention MIL | Mix5 | — | — |
-| [EXP02-NB05](../experiments/exp02_finetune/05_coatnet2_fast.ipynb) | — | Đã chuẩn bị | Gated Attention MIL | labels.npz | — | — |
-| [EXP02-NB06](../experiments/exp02_finetune/06_convnext_tiny_fast.ipynb) | 2026-12-17 | Đã khởi chạy | Gated Attention MIL | labels.npz | — | — |
-| [EXP03-NB09](../experiments/exp03_feature_fusion/09_feature_fusion.ipynb) | 2026-12-15 | Đã chạy | Concat + BiLSTM Attention | Mix5 + Gold58 | 0.948 | 0.935 |
-| [EXP04-NB10](../experiments/exp04_late_fusion/10_three_heads.ipynb) | 2026-12-16 | Đã chạy | BiLSTM Attention + MIL + Transformer | Mix5 + Gold58 | 0.955 | 0.945 |
-| [EXP05-NB11](../experiments/exp05_join_late_fusion/11_three_branches.ipynb) | 2026-12-16 | Đã chạy | 3 nhánh BiLSTM Attention | Mix5 + Gold58 | — | — |
-| [NB12](../experiments/nb12_report_labels/12_report_labels.ipynb) | — | Đã báo điểm | BiLSTM Attention + MIL + Transformer | labels.npz | 0.935 | 0.915 |
+| [EXP01-NB04](../experiments/exp01_fusion/13_12_26_prediction.ipynb) | 2026-12-13 | Đã chạy | Ensemble 5 fold | Mix5 | 0.818 | 0.812 |
+| [EXP01B-NB03](../experiments/exp01_fusion/fusion.ipynb) | 2026-12-13 | Đã chạy | Concat + Attention MIL | Mix5 | — | — |
+| [EXP02-NB05](../experiments/exp02_finetune/05_RSNA_CoAtNet2_Report_Fast.ipynb) | — | Đã chuẩn bị | Gated Attention MIL | labels.npz | — | — |
+| [EXP02-NB06](../experiments/exp02_finetune/06_RSNA_ConvNeXt_Tiny_Report_Fast.ipynb) | 2026-12-17 | Đã khởi chạy | Gated Attention MIL | labels.npz | — | — |
+| [EXP03-NB09](../experiments/exp03_feature_fusion/feature-fusion-top3-team-model.ipynb) | 2026-12-15 | Đã chạy | Concat + BiLSTM Attention | Mix5 + Gold58 | 0.948 | 0.935 |
+| [EXP04-NB10](../experiments/exp04_late_fusion/16_12_26_late_fusion.ipynb) | 2026-12-16 | Đã chạy | BiLSTM Attention + MIL + Transformer | Mix5 + Gold58 | 0.955 | 0.945 |
+| [EXP05-NB11](../experiments/exp05_join_late_fusion/16_12_26join-late-fusion.ipynb) | 2026-12-16 | Đã chạy | 3 nhánh BiLSTM Attention | Mix5 + Gold58 | — | — |
+| [NB12](../experiments/nb12_report_labels/12_RSNA_G36_3_heads_Report_Labels.ipynb) | — | Đã báo điểm | BiLSTM Attention + MIL + Transformer | labels.npz | 0.935 | 0.915 |
 
 ## Cấu hình
 
