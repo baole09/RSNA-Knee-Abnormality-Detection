@@ -8,7 +8,6 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 |---|---|---|---|---|---:|---:|
 | [PREP-MRI](../pipeline/01_preprocessing.ipynb) | 2026-12-10 | Đã chạy | Cache MRI | — | — | — |
 | [PREP-LABEL](../pipeline/01_label_preparation.ipynb) | — | Đã chạy | Trích nhãn từ Report | Y và W | — | — |
-| [NB02](../pipeline/02_cache_check.ipynb) | — | Đã chuẩn bị | Kiểm tra cache | — | — | — |
 | [EXP01-NB04](../experiments/exp01_fusion/04_predict.ipynb) | 2026-12-13 | Đã chạy | Ensemble 5 fold | Mix5 | 0.818 | 0.812 |
 | [EXP01B-NB03](../experiments/exp01_fusion/03_train_cv.ipynb) | 2026-12-13 | Đã chạy | Concat + Attention MIL | Mix5 | — | — |
 | [EXP02-NB05](../experiments/exp02_finetune/05_coatnet2_fast.ipynb) | — | Đã chuẩn bị | Gated Attention MIL | labels.npz | — | — |
@@ -24,7 +23,6 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 |---|---|---|---|---:|---:|---:|---:|
 | PREP-MRI | — | — | — | — | — | — | — |
 | PREP-LABEL | — | — | — | — | 2026 | — | — |
-| NB02 | — | — | — | — | — | — | — |
 | EXP01-NB04 | CoAtNet-2 + ConvNeXt-Tiny | Test | — | — | — | — | — |
 | EXP01B-NB03 | CoAtNet-2 + ConvNeXt-Tiny | 5 fold, giữ riêng Gold58 | Masked Soft BCE | 30 | 42 | 0.383616 | 0.383578 |
 | EXP02-NB05 | CoAtNet-2 | Fold 0, giữ riêng Gold58 | Weighted Soft BCE | 25 | 42 | — | — |
@@ -48,10 +46,6 @@ Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trê
 - **Ghi chú** · Không có ngày chạy chính xác. Tệp labels.npz chứa 4.407 ca, 12 nhãn và trọng số. Fold cho NB05 và NB06 lấy từ cache.
 - **Notebook gốc** · `10_12_26_00_preprocessing/01_label_preparation.ipynb`
 - **Kết quả** · `10_12_26_00_preprocessing/labels.npz`
-
-### NB02
-
-- **Ghi chú** · Bản tiện ích trên máy. Cấu hình mặc định dùng shard 0 để kiểm tra nhanh.
 
 ### EXP01-NB04
 

@@ -10,7 +10,6 @@ Mỗi dòng trong nhật ký dẫn tới đúng notebook, thông số, nguồn �
 |---|---|---|
 | Tạo cache ảnh | [01 · Tiền xử lý](pipeline/01_preprocessing.ipynb) | Ảnh DICOM của cuộc thi. Bản lưu chạy cặp shard 0 và 1. Chạy tám cặp liên tiếp tới 14 và 15 để tạo đủ 16 shard. |
 | Chuẩn bị nhãn | [01 · Trích nhãn báo cáo](pipeline/01_label_preparation.ipynb) | Xuất `labels.npz` chứa nhãn Y và trọng số W. Đây là bước độc lập với tiền xử lý ảnh. |
-| Kiểm tra cache | [02 · Đọc cache](pipeline/02_cache_check.ipynb) | Đặt `EXPECTED_IDS = list(range(16))` khi đã gắn đủ tám output. |
 | Đánh giá 5 fold | [03 · EXP01B](experiments/exp01_fusion/03_train_cv.ipynb) | Cache, Mix5 và hai backbone ImageNet. W&B mặc định online, lấy khóa từ Kaggle Secrets. |
 | Dự đoán từ EXP01 | [04 · Ensemble](experiments/exp01_fusion/04_predict.ipynb) | Dùng 5 checkpoint của `2026-12-12_cv5`. Bản này kiểm tra mã băm từng head, còn ZIP đi kèm NB03 là lượt EXP01B khác. |
 | Fine-tune fold 0 | [05 · CoAtNet-2](experiments/exp02_finetune/05_coatnet2_fast.ipynb) và [06 · ConvNeXt-Tiny](experiments/exp02_finetune/06_convnext_tiny_fast.ipynb) | Cache, `labels.npz` và trọng số ImageNet. Hai lượt độc lập, có thể học tiếp bằng `last.pt` tương ứng. |
@@ -23,7 +22,7 @@ Mỗi dòng trong nhật ký dẫn tới đúng notebook, thông số, nguồn �
 - **EXP** là nhóm thí nghiệm trên Drive, **NB** là số notebook. NB09 ghi `EXP05` trong tên output cũ nhưng thuộc EXP03 theo Drive. Đường dẫn gốc vẫn được giữ để NB11 tìm đúng head.
 - **NB09–12** học trên 4.397 ca có ảnh, gồm 58 ca Gold. Các lượt này không có tập validation riêng. Điểm Kaggle sau hạn chỉ dùng để đối chiếu kết quả, không dùng thay cho đánh giá độc lập.
 - **NB05 và NB06** dùng 3.486 ca train, 853 ca validation và giữ riêng 58 ca Gold. So sánh loss giữa các lần chạy cần cùng bộ nhãn, trọng số và cách chia tập.
-- **Bản trên máy** gồm NB02, NB05 Fast, NB06 Fast và NB12. Chưa có bản xuất tương ứng trong thư mục Drive đã kiểm tra. Trạng thái trong bảng là lần ghi nhận gần nhất.
+- **Bản trên máy** gồm NB05 Fast, NB06 Fast và NB12. Chưa có bản xuất tương ứng trong thư mục Drive đã kiểm tra. Trạng thái trong bảng là lần ghi nhận gần nhất.
 - Sáu notebook từ thư mục `code/` cũ được giữ nguyên trong [khám phá dữ liệu](notebooks/exploration/) và [tham khảo](notebooks/references/). Chúng có thể dùng đường dẫn hoặc thư viện của môi trường gốc.
 
 ## Ghi thêm một lần chạy
