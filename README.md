@@ -16,11 +16,12 @@ Ngày `DD_MM_YY` trong tên file theo thư mục gốc. Ngày chạy trong bản
 | Dự đoán từ EXP01 | [04 · Ensemble](experiments/13_12_26_exp01_fusion/13_12_26_prediction.ipynb) | Dùng 5 checkpoint của `2026-12-12_cv5`. Bản này kiểm tra mã băm từng head, còn ZIP đi kèm NB03 là lượt EXP01B khác. |
 | Ghép đặc trưng G36 | [09 · Một head](experiments/15_12_26_exp03_feature_fusion/15_12_26_feature-fusion-top3-team-model.ipynb) hoặc [10 · Ba head](experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb) | Dữ liệu cuộc thi, cache, G36 và Mix5. Cả hai notebook tự học head rồi dự đoán. |
 | Kết hợp ba nhánh | [11 · Ensemble](experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.ipynb) | Gắn thêm `last_head.pt` từ NB09. NB11 học hai nhánh riêng. |
+| Học ba head với nhãn báo cáo | [12 · EXP06](experiments/17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.ipynb) | Gắn dữ liệu cuộc thi, trọng số G36, thư mục `rsna_features` của NB10 và `labels.npz`. NB12 học lại ba head rồi xuất `submission.csv`. |
 
 ### Đọc kết quả
 
 - **EXP** là nhóm thí nghiệm trên Drive, **NB** là số notebook. NB09 ghi `EXP05` trong tên output cũ nhưng thuộc EXP03 theo Drive. Đường dẫn gốc vẫn được giữ để NB11 tìm đúng head.
-- **NB09–11** học trên 4.397 ca có ảnh, gồm 58 ca Gold. Các lượt này không có tập validation riêng. Điểm Kaggle sau hạn chỉ dùng để đối chiếu kết quả, không dùng thay cho đánh giá độc lập.
+- **NB09–12** học trên 4.397 ca có ảnh, gồm 58 ca Gold. Các lượt này không có tập validation riêng. Điểm Kaggle sau hạn chỉ dùng để đối chiếu kết quả, không dùng thay cho đánh giá độc lập.
 - Sáu notebook từ thư mục `code/` cũ được giữ nguyên trong [khám phá dữ liệu](notebooks/exploration/) và [tham khảo](notebooks/references/). Chúng có thể dùng đường dẫn hoặc thư viện của môi trường gốc.
 
 ## Ghi thêm một lần chạy

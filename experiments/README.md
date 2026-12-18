@@ -13,6 +13,7 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 | [EXP03-NB09](../experiments/15_12_26_exp03_feature_fusion/15_12_26_feature-fusion-top3-team-model.ipynb) | [Xem HTML](../experiments/15_12_26_exp03_feature_fusion/15_12_26_feature-fusion-top3-team-model.html) | 2026-12-15 | Đã chạy | Concat + BiLSTM Attention | Mix5 + Gold58 | 0.948 | 0.935 |
 | [EXP04-NB10](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb) | [Xem HTML](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.html) | 2026-12-16 | Đã chạy | BiLSTM Attention + MIL + Transformer | Mix5 + Gold58 | 0.955 | 0.945 |
 | [EXP05-NB11](../experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.ipynb) | [Xem HTML](../experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.html) | 2026-12-16 | Đã chạy | 3 nhánh BiLSTM Attention | Mix5 + Gold58 | — | — |
+| [EXP06-NB12](../experiments/17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.ipynb) | [Xem HTML](../experiments/17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.html) | 2026-12-17 | Đã chạy | BiLSTM Attention + MIL + Transformer | labels.npz + Gold58 | 0.935 | 0.915 |
 
 ## Cấu hình
 
@@ -25,6 +26,7 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 | EXP03-NB09 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
 | EXP04-NB10 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
 | EXP05-NB11 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
+| EXP06-NB12 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Weighted Soft BCE | 12 | 42 | — | — |
 
 ## Nguồn và lưu ý
 
@@ -72,3 +74,9 @@ Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trê
 - **Ghi chú** · Huấn luyện 2 head riêng và dùng lại head NB09. Ảnh Kaggle có một bản Fork đạt Public 0.953 và Private 0.941. Chưa xác nhận Fork là NB11 nên để trống hai cột điểm.
 - **Notebook gốc** · `16_12_26_exp05_join_late_fusion/16_12_26join-late-fusion.ipynb`
 - **Kết quả** · `16_12_26_exp05_join_late_fusion/join_late_fusion.zip`
+
+### EXP06-NB12
+
+- **Ghi chú** · NB12 dùng lại đặc trưng NB10, học ba head trên 4.339 ca có nhãn từ báo cáo và 58 ca Gold, rồi lấy trung bình xác suất. So với EXP04, Public AUC giảm 0,020 và Private AUC giảm 0,030. Cả nhãn và cách tính loss đều thay đổi.
+- **Nguồn điểm** · Nhật ký RSNA_Knee_Experiment_Log, dòng EXP06. Điểm do tác giả cung cấp.
+- **Notebook gốc** · `17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.ipynb`
