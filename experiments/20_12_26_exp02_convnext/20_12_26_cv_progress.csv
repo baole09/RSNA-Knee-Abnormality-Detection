@@ -1,0 +1,6 @@
+fold,complete,status,epochs,best_epoch,best_valid_bce,train_done,validation_done,folder
+0,1,Dừng sớm,8,3,0.6203468601141471,0,0,fold_0
+1,1,Hoàn thành,25,25,0.6113254321785895,0,0,fold_1
+2,1,Dừng sớm,9,4,0.6204628291343667,0,0,fold_2
+3,1,Dừng sớm,8,3,0.6124925119981903,0,0,fold_3
+4,1,Dừng sớm,8,3,0.6169241808893742,0,0,fold_4

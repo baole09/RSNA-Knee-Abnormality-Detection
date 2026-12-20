@@ -1,0 +1,6 @@
+fold,complete,status,epochs,best_epoch,best_valid_bce,train_done,validation_done,folder
+0,1,Dừng sớm,8,3,0.6230676367094466,0,0,fold_0
+1,0,Tạm dừng theo thời gian,12,8,0.6273162251550888,3080,0,fold_1
+2,0,Chưa có kết quả,0,,,0,0,fold_2
+3,0,Chưa có kết quả,0,,,0,0,fold_3
+4,0,Chưa có kết quả,0,,,0,0,fold_4

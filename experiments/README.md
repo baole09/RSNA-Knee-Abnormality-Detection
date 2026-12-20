@@ -14,6 +14,10 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 | [EXP04-NB10](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.ipynb) | [Xem HTML](../experiments/16_12_26_exp04-late_fusion/16_12_26_late_fusion.html) | 2026-12-16 | Đã chạy | BiLSTM Attention + MIL + Transformer | Mix5 + Gold58 | 0.955 | 0.945 |
 | [EXP05-NB11](../experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.ipynb) | [Xem HTML](../experiments/16_12_26_exp05_join_late_fusion/16_12_26_join-late-fusion.html) | 2026-12-16 | Đã chạy | 3 nhánh BiLSTM Attention | Mix5 + Gold58 | — | — |
 | [EXP06-NB12](../experiments/17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.ipynb) | [Xem HTML](../experiments/17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.html) | 2026-12-17 | Đã chạy | BiLSTM Attention + MIL + Transformer | labels.npz + Gold58 | 0.935 | 0.915 |
+| [exp02_convnext_fold0](../experiments/17_12_26_exp02_fine_tunning/17_12_26_convnext_tiny_fine_tunning.ipynb) | [Xem HTML](../experiments/17_12_26_exp02_fine_tunning/17_12_26_convnext_tiny_fine_tunning.html) | 2026-12-17 | Đã chạy | Gated Attention MIL | labels.npz (Y, W) | — | — |
+| [exp02_coatnet](../experiments/20_12_26_exp02_coatnet/20_12_26_nb05b_coatnet2_cv5_v1.ipynb) | [Xem HTML](../experiments/20_12_26_exp02_coatnet/20_12_26_nb05b_coatnet2_cv5_v1.html) | 2026-12-20 | Đã chạy | Gated Attention MIL | labels.npz (Y, W) | — | — |
+| [exp02_convnext](../experiments/20_12_26_exp02_convnext/20_12_26_nb06b_convnext_tiny_cv5_v1.ipynb) | [Xem HTML](../experiments/20_12_26_exp02_convnext/20_12_26_nb06b_convnext_tiny_cv5_v1.html) | 2026-12-20 | Đã chạy | Gated Attention MIL | labels.npz (Y, W) | — | — |
+| [exp02_convnext_pred](../experiments/20_12_26_exp02_convnext_prediction/20_12_26_nb13b_convnext_tiny_fold0_v2.ipynb) | [Xem HTML](../experiments/20_12_26_exp02_convnext_prediction/20_12_26_nb13b_convnext_tiny_fold0_v2.html) | 2026-12-20 | Đã chạy | Gated Attention MIL · dự đoán | — | — | — |
 
 ## Cấu hình
 
@@ -27,6 +31,10 @@ Bảng tạo từ [registry.csv](registry.csv). Mở mã lượt để xem noteb
 | EXP04-NB10 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
 | EXP05-NB11 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Masked Soft BCE | 12 | 42 | — | — |
 | EXP06-NB12 | CoAtNet-2 + ConvNeXt-Small (G36) | 4.397 ca, không validation | Weighted Soft BCE | 12 | 42 | — | — |
+| exp02_convnext_fold0 | ConvNeXt-Tiny | Fold 0 · 3.486 train, 853 validation | Weighted Soft BCE | 25 | 42 | — | — |
+| exp02_coatnet | CoAtNet-2 | 1/5 fold hoàn tất · fold 1 tạm dừng | Weighted Soft BCE | 25 | 42 | — | — |
+| exp02_convnext | ConvNeXt-Tiny | 5/5 fold · 4.339 ca OOF, giữ riêng 58 Gold | Weighted Soft BCE | 25 | 42 | 0.616310 | 0.616277 |
+| exp02_convnext_pred | ConvNeXt-Tiny | Test mẫu · 3 ca | — | — | — | — | — |
 
 ## Nguồn và lưu ý
 
@@ -48,6 +56,7 @@ Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trê
 - **Ghi chú** · NB04 kiểm tra mã băm của 5 head trong 2026-12-12_cv5. Không ghép với ZIP của EXP01B.
 - **Nguồn điểm** · Excel, dòng EXP01 dùng checkpoint 12/12. Điểm của lượt gốc.
 - **Notebook gốc** · `13_12_26_exp01_fusion/13_12_26_prediction.ipynb`
+- **Kết quả** · `13_12_26_exp01_fusion/13_12_26_prediction_v2.zip`
 
 ### EXP01B-NB03
 
@@ -77,6 +86,30 @@ Các đường dẫn tương đối tính từ thư mục `RSNA experiment` trê
 
 ### EXP06-NB12
 
-- **Ghi chú** · NB12 dùng lại đặc trưng NB10, học ba head trên 4.339 ca có nhãn từ báo cáo và 58 ca Gold, rồi lấy trung bình xác suất. So với EXP04, Public AUC giảm 0,020 và Private AUC giảm 0,030. Cả nhãn và cách tính loss đều thay đổi.
+- **Ghi chú** · NB12 dùng lại đặc trưng NB10, học ba head trên 4.339 ca có nhãn từ báo cáo và 58 ca Gold, rồi lấy trung bình xác suất. So với EXP04, Public AUC giảm 0,020 và Private AUC giảm 0,030. Cả nhãn và cách tính loss đều thay đổi. Chưa lưu output riêng của phiên này trên Drive.
 - **Nguồn điểm** · Nhật ký RSNA_Knee_Experiment_Log, dòng EXP06. Điểm do tác giả cung cấp.
 - **Notebook gốc** · `17_12_26_exp06_fork_exp04_new_label/17_12_26_feature-fusion-and-late-fusion.ipynb`
+
+### exp02_convnext_fold0
+
+- **Ghi chú** · NB06 dừng sớm sau 8 epoch. Epoch 3 có wBCE kiểm định thấp nhất (0,620347). Xem thư mục fold_0 trong ZIP NB06B. Mã lần chạy 2026-12-17_NB06_FastW_train_fold0 và lịch sử loss, thời gian cả 8 epoch khớp bản ngày 17/12. Chưa tải được ZIP riêng từ phiên NB06 gốc.
+- **Notebook gốc** · `17_12_26_exp02_fine_tunning/17_12_26_convnext_tiny_fine_tunning.ipynb`
+- **Kết quả** · `20_12_26_exp02_convnext/20_12_26_nb06b_convnext_tiny_cv5_v1.zip`
+
+### exp02_coatnet
+
+- **Ghi chú** · NB05B v1 giữ fold 0 (epoch 3, wBCE 0,623068). Fold 1 dừng theo thời gian ở ca 3.080/3.452 của epoch 13. Tốt nhất tạm thời ở epoch 8 (0,627316). Chưa có điểm CV hay OOF toàn bộ. Nguồn phat1912/nb05b-coatnet2-cv5-pyspark/1. Đã đối chiếu 853 mã ca kiểm định fold 0, tất cả đều khớp với fold 0 của NB06B.
+- **Notebook gốc** · `20_12_26_exp02_coatnet/20_12_26_nb05b_coatnet2_cv5_v1.ipynb`
+- **Kết quả** · `20_12_26_exp02_coatnet/20_12_26_nb05b_coatnet2_cv5_v1.zip`
+
+### exp02_convnext
+
+- **Ghi chú** · NB06B v1 dùng PySpark chuẩn bị cache. Epoch tốt nhất của fold 0–4 lần lượt là 3, 25, 4, 3 và 3. Hai cột BCE ghi giá trị có trọng số. Nguồn t13nph4t/nb06b-convnext-tiny-cv5-pyspark/1.
+- **Notebook gốc** · `20_12_26_exp02_convnext/20_12_26_nb06b_convnext_tiny_cv5_v1.ipynb`
+- **Kết quả** · `20_12_26_exp02_convnext/20_12_26_nb06b_convnext_tiny_cv5_v1.zip`
+
+### exp02_convnext_pred
+
+- **Ghi chú** · NB13B chạy trực tiếp best_model.pt của NB06B fold 0, epoch 3. Tệp submission.csv có 3 dòng và 12 xác suất mỗi ca. Phiên này không huấn luyện. Nguồn phat1912/check-backbone-fine-tune-quality/2.
+- **Notebook gốc** · `20_12_26_exp02_convnext_prediction/20_12_26_nb13b_convnext_tiny_fold0_v2.ipynb`
+- **Kết quả** · `20_12_26_exp02_convnext_prediction/20_12_26_nb13b_convnext_tiny_fold0_v2.zip`
